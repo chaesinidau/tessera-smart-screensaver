@@ -1,0 +1,19 @@
+savers:
+- data:
+    attributes:
+      notice: ''
+      readings:
+      - 22.4 °C
+      - 842 ppm
+      - 48 %
+      rows:
+      - &id001
+        at: 1890000000
+        line: '9'
+        to: Wankdorf Bhf
+      - *id001
+      - *id001
+      station: Schönegg
+      updated_at: 1796649000
+  name: Schönegg
+  saver: board

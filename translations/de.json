@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "name": "Deutsch"
+  },
+  "screen": {},
+  "app": {
+    "name": "Smart Screensaver",
+    "summary": "Uhr, Sensorwerte und ÖV-Abfahrten.",
+    "clock": "Uhr",
+    "date": "Datum",
+    "count": "Abfahrten",
+    "saver_name": "Smart Screensaver"
+  }
+}

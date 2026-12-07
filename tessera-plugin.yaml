@@ -1,0 +1,43 @@
+id: smart_screensaver
+version: 0.1.0
+api: '0.14'
+icon: clock-outline
+maintainer: Simon
+license: MIT
+stage: beta
+topics:
+- home
+- travel
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 16
+savers:
+- id: board
+  name: saver_name
+  step: own
+  memory: 5000
+  domains:
+  - sensor
+  attributes:
+  - rows
+  - readings
+  - notice
+  - updated_at
+  - station
+  options:
+  - id: clock
+    kind: toggle
+    label: clock
+    default: true
+  - id: date
+    kind: toggle
+    label: date
+    default: true
+  - id: count
+    kind: number
+    label: count
+    min: 1
+    max: 5
+    step: 1
+    default: 3

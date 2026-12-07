@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "name": "English"
+  },
+  "screen": {},
+  "app": {
+    "name": "Smart Screensaver",
+    "summary": "Clock, home sensors and public transport departures.",
+    "clock": "Clock",
+    "date": "Date",
+    "count": "Departures",
+    "saver_name": "Smart Screensaver"
+  }
+}

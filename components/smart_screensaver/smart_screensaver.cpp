@@ -19,7 +19,7 @@ class Board : public tessera::Saver {
    Font cf=Font::HEADLINE;
    // Use the largest native clock font fitting above the climate strip.
    int budget=std::max(1,climate_y-y-(date?body:0)-p);
-   for(Font f:{Font::DIGITS_LARGE,Font::VALUE,Font::HEADLINE}){
+   for(Font f:{Font::VALUE,Font::HEADLINE}){
     if(ui::covers("88:88",f) && ui::text_width("88:88",f)<=a && ui::line_height(f)<=budget){cf=f;break;}
    }
    clock_=label(c.parent,cf,p,y,a,LV_TEXT_ALIGN_CENTER);

@@ -1,6 +1,6 @@
 id: smart_screensaver
-version: 0.1.3
-api: '0.29'
+version: 0.1.4
+api: '0.14'
 icon: clock-outline
 maintainer: Simon
 license: MIT

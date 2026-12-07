@@ -6,14 +6,17 @@ savers:
       - 22.4 °C
       - 842 ppm
       - 48 %
-      rows:
-      - &id001
-        at: 1890000000
-        line: '9'
-        to: Wankdorf Bhf
-      - *id001
-      - *id001
       station: Schönegg
       updated_at: 1796649000
+      destination_1: Wankdorf Bhf
+      departure_1: 1890000450
+      destination_2: Wankdorf Bhf
+      departure_2: 1890000900
+      destination_3: Wankdorf Bhf
+      departure_3: 1890001350
+      destination_4: Wankdorf Bhf
+      departure_4: 1890001800
+      destination_5: Wankdorf Bhf
+      departure_5: 1890002250
   name: Schönegg
   saver: board

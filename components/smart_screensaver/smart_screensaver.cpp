@@ -12,18 +12,23 @@ class Board : public tessera::Saver {
   int w=c.width, h=c.height, p=ui::mm(3), a=w-2*p;
   count_=std::max(1,std::min(5,c.options["count"] | 3));
   bool clock=c.options["clock"] | true, date=c.options["date"] | true;
+  int half=h/2, body=ui::line_height(Font::BODY), title=ui::line_height(Font::TITLE);
+  int climate_y=half-p-2*body;
   int y=p;
-  if(clock){ clock_=label(c.parent,Font::VALUE,p,y,a,LV_TEXT_ALIGN_CENTER); y+=ui::line_height(Font::VALUE); }
-  if(date){ date_=label(c.parent,Font::BODY,p,y,a,LV_TEXT_ALIGN_CENTER); y+=ui::line_height(Font::BODY); }
-  y+=ui::px(4);
-  for(int i=0;i<3;i++) readings_[i]=label(c.parent,Font::BODY,p+i*a/3,y,a/3,LV_TEXT_ALIGN_CENTER);
-  y+=ui::line_height(Font::BODY)+ui::px(4);
-  status_=label(c.parent,Font::BODY,p,h-p-ui::line_height(Font::BODY),a,LV_TEXT_ALIGN_CENTER);
+  if(clock){ clock_=label(c.parent,Font::HEADLINE,p,y,a,LV_TEXT_ALIGN_CENTER); y+=ui::line_height(Font::HEADLINE); }
+  if(date){ date_=label(c.parent,Font::BODY,p,y,a,LV_TEXT_ALIGN_CENTER); }
+  const char *names[]={"Temperatur","CO2","Feuchtigkeit"};
+  for(int i=0;i<3;i++){
+   readings_[i]=label(c.parent,Font::BODY,p+i*a/3,climate_y,a/3,LV_TEXT_ALIGN_CENTER);
+   ui::set_text(readings_[i],"--");
+   ui::set_text(label(c.parent,Font::BODY,p+i*a/3,climate_y+body,a/3,LV_TEXT_ALIGN_CENTER),names[i]);
+  }
+  y=half;
+  title_=label(c.parent,Font::TITLE,p,y,a,LV_TEXT_ALIGN_LEFT); y+=title;
+  status_=label(c.parent,Font::BODY,p,h-p-body,a,LV_TEXT_ALIGN_CENTER);
   ui::set_text(status_,"Warte auf HA");
-  for(auto *v:readings_) ui::set_text(v,"--");
-  title_=label(c.parent,Font::TITLE,p,y,a,LV_TEXT_ALIGN_LEFT); y+=ui::line_height(Font::TITLE);
-  int rh=std::max(1,(h-p-y-ui::line_height(Font::BODY))/count_);
-  Font f= rh>=ui::line_height(Font::TITLE)?Font::TITLE:Font::BODY;
+  int rh=std::max(1,(h-p-body-y)/count_);
+  Font f=rh>=title?Font::TITLE:Font::BODY;
   for(int i=0;i<count_;i++){
    int yy=y+i*rh;
    lines_[i]=label(c.parent,f,p,yy,a/8,LV_TEXT_ALIGN_LEFT);
@@ -36,16 +41,19 @@ class Board : public tessera::Saver {
  void on_state(JsonObjectConst data) override {
   auto a=data["attributes"].as<JsonObjectConst>();
   if(a.isNull()) a=data;
-  received_=!a["rows"].isNull() || !a["readings"].isNull();
+  received_=!a["station"].isNull() || !a["readings"].isNull();
   ui::set_text(title_,a["station"] | "OEV");
   for(int i=0;i<3;i++) ui::set_text(readings_[i],a["readings"][i] | "--");
   const char *co2=a["readings"][1] | "";
   int ppm=atoi(co2);
   ui::set_tone(readings_[1],ppm<=0?tessera::Tone::NORMAL:ppm>1500?tessera::Tone::ALERT:ppm>1000?tessera::Tone::BUSY:tessera::Tone::GOOD,theme::INK);
   n_=0;
-  for(JsonObjectConst r:a["rows"].as<JsonArrayConst>()){
-   if(n_>=5) break;
-   auto &v=rows_[n_++]; snprintf(v.line,sizeof(v.line),"%s",r["line"] | ""); snprintf(v.to,sizeof(v.to),"%s",r["to"] | ""); v.at=stamp(r["at"]);
+  for(int i=1;i<=5;i++){
+   char key[24]; snprintf(key,sizeof(key),"departure_%d",i);
+   uint32_t at=stamp(a[key]); if(!at) continue;
+   auto &v=rows_[n_++]; v.at=at;
+   snprintf(v.line,sizeof(v.line),"%s","9");
+   snprintf(key,sizeof(key),"destination_%d",i); snprintf(v.to,sizeof(v.to),"%s",a[key] | "");
   }
   snprintf(message_,sizeof(message_),"%s",a["notice"] | "");
   updated_=stamp(a["updated_at"]);

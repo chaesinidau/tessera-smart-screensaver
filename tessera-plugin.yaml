@@ -1,5 +1,5 @@
 id: smart_screensaver
-version: 0.1.1
+version: 0.1.2
 api: '0.14'
 icon: clock-outline
 maintainer: Simon
@@ -20,11 +20,20 @@ savers:
   domains:
   - sensor
   attributes:
-  - rows
   - readings
   - notice
   - updated_at
   - station
+  - destination_1
+  - departure_1
+  - destination_2
+  - departure_2
+  - destination_3
+  - departure_3
+  - destination_4
+  - departure_4
+  - destination_5
+  - departure_5
   options:
   - id: clock
     kind: toggle

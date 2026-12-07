@@ -13,26 +13,40 @@ class Board : public tessera::Saver {
   count_=std::max(1,std::min(5,c.options["count"] | 3));
   bool clock=c.options["clock"] | true, date=c.options["date"] | true;
   int half=h/2, body=ui::line_height(Font::BODY), title=ui::line_height(Font::TITLE);
-  int climate_y=half-p-2*body;
+  int climate_y=half-p-title-body;
   int y=p;
-  if(clock){ clock_=label(c.parent,Font::HEADLINE,p,y,a,LV_TEXT_ALIGN_CENTER); y+=ui::line_height(Font::HEADLINE); }
-  if(date){ date_=label(c.parent,Font::BODY,p,y,a,LV_TEXT_ALIGN_CENTER); }
+  if(clock){
+   Font cf=Font::HEADLINE;
+   // Use the largest native clock font fitting above the climate strip.
+   int budget=std::max(1,climate_y-y-(date?body:0)-p);
+   for(Font f:{Font::DIGITS_LARGE,Font::VALUE,Font::HEADLINE}){
+    if(ui::covers("88:88",f) && ui::text_width("88:88",f)<=a && ui::line_height(f)<=budget){cf=f;break;}
+   }
+   clock_=label(c.parent,cf,p,y,a,LV_TEXT_ALIGN_CENTER);
+   y+=ui::line_height(cf);
+  }
+  if(date){ date_=label(c.parent,Font::BODY,p,y,a,LV_TEXT_ALIGN_CENTER); ui::set_color(date_,theme::INK_SOFT); }
   const char *names[]={"Temperatur","CO2","Feuchtigkeit"};
   for(int i=0;i<3;i++){
-   readings_[i]=label(c.parent,Font::BODY,p+i*a/3,climate_y,a/3,LV_TEXT_ALIGN_CENTER);
+   readings_[i]=label(c.parent,Font::TITLE,p+i*a/3,climate_y,a/3,LV_TEXT_ALIGN_CENTER);
    ui::set_text(readings_[i],"--");
-   ui::set_text(label(c.parent,Font::BODY,p+i*a/3,climate_y+body,a/3,LV_TEXT_ALIGN_CENTER),names[i]);
+   auto *name=label(c.parent,Font::BODY,p+i*a/3,climate_y+title,a/3,LV_TEXT_ALIGN_CENTER);
+   ui::set_text(name,names[i]); ui::set_color(name,theme::INK_SOFT);
   }
-  y=half;
-  title_=label(c.parent,Font::TITLE,p,y,a,LV_TEXT_ALIGN_LEFT); y+=title;
+  auto *rule=ui::block(c.parent,theme::LINE);
+  lv_obj_set_size(rule,a,2); lv_obj_set_pos(rule,p,half);
+  y=half+ui::mm(1);
+  title_=label(c.parent,Font::BODY,p,y,a,LV_TEXT_ALIGN_LEFT);
+  ui::set_color(title_,theme::INK_SOFT); y+=body+ui::mm(1);
   status_=label(c.parent,Font::BODY,p,h-p-body,a,LV_TEXT_ALIGN_CENTER);
   ui::set_text(status_,"Warte auf HA");
-  int rh=std::max(1,(h-p-body-y)/count_);
+  int available=std::max(1,h-p-body-y);
+  int rh=std::max(1,std::min(available/count_,title+ui::mm(2)));
   Font f=rh>=title?Font::TITLE:Font::BODY;
   for(int i=0;i<count_;i++){
    int yy=y+i*rh;
-   lines_[i]=label(c.parent,f,p,yy,a/8,LV_TEXT_ALIGN_LEFT);
-   dest_[i]=label(c.parent,f,p+a/8,yy,a*5/8,LV_TEXT_ALIGN_LEFT);
+   lines_[i]=label(c.parent,f,p,yy,a/10,LV_TEXT_ALIGN_LEFT);
+   dest_[i]=label(c.parent,f,p+a/10,yy,a*13/20,LV_TEXT_ALIGN_LEFT);
    times_[i]=label(c.parent,f,p+a*3/4,yy,a/4,LV_TEXT_ALIGN_RIGHT);
   }
   notice_=label(c.parent,f,p,y+(count_-1)*rh,a,LV_TEXT_ALIGN_LEFT);
